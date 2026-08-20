@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+cedar_raw/
+data/pairs_*.csv
+data/writer_split.txt
+checkpoints/*.pt
+reports/*.png
+static/uploads/*.png
+static/uploads/*.jpg
+static/uploads/*.jpeg
+!static/uploads/.gitkeep
+.DS_Store
+venv/
+.env

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signature Verification</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Signature Verification</h1>
+    <p class="subtitle">Upload a trusted reference signature and a candidate signature to check.
+      The model was trained writer-independently on the CEDAR signature dataset using a Siamese CNN.</p>
+
+    {% if not model_ready %}
+      <div class="banner warn">
+        No trained model checkpoint found at <code>checkpoints/best_model.pt</code>.
+        Run <code>python src/train.py</code> first &mdash; see the README.
+      </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="banner error">
+          {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
+      <div class="upload-row">
+        <label class="upload-box">
+          <span class="label">Reference signature (trusted)</span>
+          <input type="file" name="reference" accept="image/png,image/jpeg" required>
+        </label>
+        <label class="upload-box">
+          <span class="label">Candidate signature (to verify)</span>
+          <input type="file" name="candidate" accept="image/png,image/jpeg" required>
+        </label>
+      </div>
+      <button type="submit" {% if not model_ready %}disabled{% endif %}>Verify Signature</button>
+    </form>
+  </div>
+</body>
+</html>

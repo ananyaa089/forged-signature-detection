@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Verification Result</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Verification Result</h1>
+
+    <div class="images-row">
+      <div class="image-card">
+        <span class="label">Reference</span>
+        <img src="/{{ reference_path }}" alt="Reference signature">
+      </div>
+      <div class="image-card">
+        <span class="label">Candidate</span>
+        <img src="/{{ candidate_path }}" alt="Candidate signature">
+      </div>
+    </div>
+
+    <div class="result-card {{ 'genuine' if result.is_genuine else 'forged' }}">
+      <div class="result-label">{{ result.label }}</div>
+      <div class="result-detail">Confidence: {{ "%.1f"|format(result.confidence * 100) }}%</div>
+      <div class="result-detail muted">
+        Distance: {{ "%.4f"|format(result.distance) }} (decision threshold: {{ "%.4f"|format(result.threshold) }})
+      </div>
+    </div>
+
+    <p class="disclaimer">
+      This is a machine learning demo, not a certified forensic tool.
+      Do not use this as the sole basis for a legal, financial, or identity decision.
+    </p>
+
+    <a class="back-link" href="{{ url_for('home') }}">&larr; Verify another pair</a>
+  </div>
+</body>
+</html>
