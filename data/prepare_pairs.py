@@ -1,26 +1,3 @@
-"""
-Builds a writer-independent train/val/test split of the CEDAR signature
-dataset and generates image pairs (genuine-genuine / genuine-forgery) for
-Siamese network training.
-
-WHY WRITER-INDEPENDENT SPLIT MATTERS
--------------------------------------
-A signature verification model should generalize to signers it has never
-seen before -- that's the real-world use case. If you split randomly at
-the *pair* or *image* level, signatures from the same writer end up in
-both train and test, and the model can partly just memorize per-writer
-ink statistics instead of learning what forgery looks like. That inflates
-accuracy numbers and doesn't reflect real performance.
-
-Here we split at the *writer* level first (e.g. 35 writers train / 10 val
-/ 10 test), and every pair is built only from images within its split.
-No writer appears in more than one split.
-
-USAGE
------
-    python prepare_pairs.py --data_dir /path/to/signatures --out_dir ./data \
-        --max_pos_per_writer 100 --max_neg_per_writer 100
-"""
 import argparse
 import os
 import random
@@ -32,7 +9,6 @@ import pandas as pd
 
 
 def index_writers(data_dir):
-    """Scan full_org/full_forg and group image paths by writer id."""
     org_dir = os.path.join(data_dir, "full_org")
     forg_dir = os.path.join(data_dir, "full_forg")
 
@@ -76,8 +52,6 @@ def split_writers(writers, val_frac=0.18, test_frac=0.18, seed=42):
 
 
 def build_pairs_for_writer(writer, genuine_imgs, forged_imgs, max_pos, max_neg, seed):
-    """label=1 -> genuine/genuine pair (same person, both real)
-       label=0 -> genuine/forged pair (impostor pair)"""
     rng = random.Random(seed + int(writer))
     rows = []
 
@@ -132,10 +106,7 @@ def main():
         df = pd.DataFrame(rows)
         out_path = os.path.join(args.out_dir, f"pairs_{split_name}.csv")
         df.to_csv(out_path, index=False)
-        print(f"{split_name}: {len(df)} pairs "
-              f"({(df.label == 1).sum()} genuine / {(df.label == 0).sum()} forged) -> {out_path}")
 
-    # Save writer split itself for reproducibility / auditing
     with open(os.path.join(args.out_dir, "writer_split.txt"), "w") as f:
         f.write("train: " + ",".join(train_w) + "\n")
         f.write("val: " + ",".join(val_w) + "\n")

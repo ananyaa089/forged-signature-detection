@@ -1,15 +1,3 @@
-"""
-PyTorch Dataset for loading signature image pairs.
-
-Preprocessing follows what's standard for offline signature verification
-(similar to SigNet / Dey et al. 2017):
-  1. Load as grayscale
-  2. Resize to a fixed size (155 x 220 -- signature aspect ratio, not square)
-  3. Invert so background=0 and ink=high value (signatures are mostly
-     blank background; this makes the "signal" the non-zero pixels, which
-     convolutional filters pick up on more easily)
-  4. Scale to [0, 1] and normalize
-"""
 import pandas as pd
 import torch
 from PIL import Image
@@ -22,8 +10,8 @@ IMG_WIDTH = 220
 preprocess = transforms.Compose([
     transforms.Grayscale(num_output_channels=1),
     transforms.Resize((IMG_HEIGHT, IMG_WIDTH)),
-    transforms.ToTensor(),               # -> [0,1], shape (1,H,W)
-    transforms.Lambda(lambda x: 1.0 - x),  # invert: ink becomes high value
+    transforms.ToTensor(),               
+    transforms.Lambda(lambda x: 1.0 - x),  
     transforms.Normalize(mean=[0.5], std=[0.5]),
 ])
 

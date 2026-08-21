@@ -1,17 +1,3 @@
-"""
-Trains the Siamese signature verification network and checkpoints the
-best model based on validation EER (Equal Error Rate) -- the standard
-metric in biometric/signature verification (the operating point where
-false-accept-rate == false-reject-rate; lower is better).
-
-Usage:
-    python train.py --data_dir ../data --epochs 20 --batch_size 32 \
-        --out_dir ../checkpoints
-
-Compute note: this is intentionally CPU-friendly for smoke testing (small
-model, small batches). For a real training run on the full pair set, use
-a GPU (see notebooks/train_on_colab.ipynb) and bump epochs/batch_size up.
-"""
 import argparse
 import json
 import os

@@ -1,14 +1,3 @@
-"""
-Evaluation utilities for the Siamese signature verification model.
-
-Equal Error Rate (EER) is the standard metric for verification/biometric
-systems: it's the point on the ROC curve where the false-accept rate
-(forgeries wrongly accepted as genuine) equals the false-reject rate
-(genuine signatures wrongly rejected). Lower EER = better. It's more
-informative than plain accuracy here because it doesn't depend on
-picking a threshold first -- the threshold falls out of the EER
-computation itself, and that's the threshold you actually deploy with.
-"""
 import argparse
 import json
 import os
@@ -36,12 +25,6 @@ def distances_and_labels(model, loader, device):
 
 
 def compute_eer(distances, labels):
-    """
-    labels: 1 = genuine pair (small distance expected), 0 = impostor pair.
-    We treat "genuine" as the positive class and use -distance as the
-    score (so higher score = more likely genuine), which is what
-    roc_curve expects.
-    """
     scores = -distances
     fpr, tpr, thresholds = roc_curve(labels, scores)
     fnr = 1 - tpr
@@ -49,7 +32,7 @@ def compute_eer(distances, labels):
     idx = np.nanargmin(np.abs(fnr - fpr))
     eer = (fpr[idx] + fnr[idx]) / 2.0
     eer_score_threshold = thresholds[idx]
-    eer_distance_threshold = -eer_score_threshold  # convert back to distance space
+    eer_distance_threshold = -eer_score_threshold  
     return float(eer), float(eer_distance_threshold)
 
 
@@ -78,7 +61,7 @@ def evaluate_checkpoint(checkpoint_path, csv_path, batch_size=32, device=None):
     roc_auc, fpr, tpr = compute_roc_auc(distances, labels)
 
     threshold = ckpt.get("threshold", eer_threshold)
-    preds = (distances < threshold).astype(int)  # predict "genuine" if distance below threshold
+    preds = (distances < threshold).astype(int)  
     accuracy = float((preds == labels).mean())
 
     return {

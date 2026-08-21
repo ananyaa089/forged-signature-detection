@@ -1,20 +1,3 @@
-"""
-Siamese convolutional network for offline signature verification.
-
-Architecture is a compact version of the embedding CNNs used in
-SigNet-style signature verification work: a shared-weight CNN encodes
-each of the two input signatures into an embedding vector, and we train
-so that genuine pairs (same writer, both real) end up close together in
-embedding space while genuine/forgery pairs end up far apart.
-
-At inference time there's no fixed "genuine/forged" classifier head --
-you compute the Euclidean distance between the two embeddings and
-compare it to a decision threshold (picked from validation data, see
-evaluate.py). This is what makes it "writer-independent": the network
-never needs to have seen the person's signature during training, it only
-needs to know what "same signature" vs "different signature" looks like
-in general.
-"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -27,22 +10,22 @@ class EmbeddingNet(nn.Module):
             nn.Conv2d(1, 32, kernel_size=5, padding=2),
             nn.BatchNorm2d(32),
             nn.ReLU(inplace=True),
-            nn.MaxPool2d(2),  # 155x220 -> 77x110
+            nn.MaxPool2d(2),  
 
             nn.Conv2d(32, 64, kernel_size=3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
-            nn.MaxPool2d(2),  # -> 38x55
+            nn.MaxPool2d(2),  
 
             nn.Conv2d(64, 128, kernel_size=3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
-            nn.MaxPool2d(2),  # -> 19x27
+            nn.MaxPool2d(2),  
 
             nn.Conv2d(128, 128, kernel_size=3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
-            nn.AdaptiveAvgPool2d((6, 6)),  # -> 128 x 6 x 6, fixed size regardless of input
+            nn.AdaptiveAvgPool2d((6, 6)),  
         )
         self.fc = nn.Sequential(
             nn.Linear(128 * 6 * 6, 512),
@@ -55,7 +38,7 @@ class EmbeddingNet(nn.Module):
         x = self.features(x)
         x = torch.flatten(x, 1)
         x = self.fc(x)
-        x = F.normalize(x, p=2, dim=1)  # unit-norm embedding -> distances stay well-scaled
+        x = F.normalize(x, p=2, dim=1)
         return x
 
 
@@ -74,10 +57,6 @@ class SiameseNet(nn.Module):
 
 
 class ContrastiveLoss(nn.Module):
-    """
-    label = 1 -> genuine pair (should be close): loss pulls distance to 0
-    label = 0 -> impostor pair (should be far): loss pushes distance past margin
-    """
     def __init__(self, margin=1.0):
         super().__init__()
         self.margin = margin

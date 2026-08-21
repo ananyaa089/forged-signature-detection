@@ -1,11 +1,3 @@
-"""
-Loads a trained Siamese checkpoint and exposes a simple verify(img_a, img_b)
-function: given two signature images (a trusted reference and a candidate
-to check), returns a distance, a genuine/forged decision, and a confidence
-score. This is the real-world framing of signature verification -- you
-always verify *against a known reference*, not classify a signature in
-isolation.
-"""
 import os
 import sys
 
@@ -44,11 +36,6 @@ class SignatureVerifier:
 
         is_genuine = distance < self.threshold
 
-        # Map distance to a rough 0-1 confidence for display purposes.
-        # This is NOT a calibrated probability -- it's a linear squeeze
-        # around the decision threshold so the UI has something intuitive
-        # to show. For a real deployment you'd calibrate this (e.g.
-        # Platt scaling) on held-out data.
         spread = max(self.threshold, 1e-6)
         raw = (self.threshold - distance) / spread
         confidence = 1 / (1 + pow(2.71828, -3 * raw))  # sigmoid squeeze

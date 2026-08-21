@@ -1,11 +1,3 @@
-"""
-Generates plots for the README / portfolio writeup:
-  1. ROC curve with the EER point marked
-  2. Histogram of genuine vs impostor pair distances
-
-Usage:
-    python plot_results.py --checkpoint ../checkpoints/best_model.pt --csv ../data/pairs_test.csv --out_dir ../reports
-"""
 import argparse
 import os
 import sys
@@ -44,7 +36,6 @@ def main():
     eer, eer_thresh = compute_eer(distances, labels)
     roc_auc, fpr, tpr = compute_roc_auc(distances, labels)
 
-    # ROC curve
     plt.figure(figsize=(5, 5))
     plt.plot(fpr, tpr, label=f"ROC (AUC={roc_auc:.3f})")
     plt.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Chance")
@@ -57,7 +48,6 @@ def main():
     plt.savefig(roc_path, dpi=150)
     plt.close()
 
-    # Distance distribution
     plt.figure(figsize=(6, 4))
     plt.hist(distances[labels == 1], bins=30, alpha=0.6, label="Genuine pairs")
     plt.hist(distances[labels == 0], bins=30, alpha=0.6, label="Impostor pairs")

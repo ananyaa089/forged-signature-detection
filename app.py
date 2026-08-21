@@ -1,13 +1,3 @@
-"""
-Flask app for signature verification.
-
-Unlike the original project (upload one signature -> genuine/forged),
-this compares a CANDIDATE signature against a REFERENCE signature the
-user trusts (e.g. one on file for that customer/employee). That's how
-real signature verification works: a lone signature image, with no
-reference to compare against, doesn't carry enough information to judge
-authenticity.
-"""
 import os
 import sys
 import uuid
