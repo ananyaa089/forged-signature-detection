@@ -1,5 +1,9 @@
 # Signature Verification with a Writer-Independent Siamese Network
 
+**[Live Demo](https://forged-signature-detection.onrender.com/)**
+
+> ⏱️ **Note on the live demo:** this is hosted on Render's free tier, which spins the app down after ~15 minutes of inactivity to save resources. If you're the first visitor in a while, the first load can take **30–60 seconds** while the container restarts and the model loads back into memory. Once it's warm, verification is near-instant. This is a hosting limitation, not a reflection of the model's actual inference speed — if you'd like to see it running warm, give it a minute and refresh.
+
 A signature forgery detection project using **Siamese CNN** trained on the
 [CEDAR signature dataset](https://cedar.buffalo.edu/NIJ/data/signatures.rar)
 (55 writers, 24 genuine + 24 forged signatures each), evaluated the way
